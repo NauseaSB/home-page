@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <style>
+        :root {
+            --bg: #2b3339;
+            --bg-light: #323d43;
+            --bg-lighter: #3a454a;
+            --fg: #d3c6aa;
+            --fg-dark: #9da9a0;
+            --red: #e67e80;
+            --orange: #e69875;
+            --yellow: #dbbc7f;
+            --green: #a6b465;
+            --aqua: #8bba8f;
+            --blue: #7fbbb3;
+            --purple: #d699b6;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--fg);
+            font-family: "0xProto Nerd Font", "0xProto", monospace;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: row;
+            gap: 20px;
+            align-items: stretch;
+            max-width: 90vw;
+        }
+
+        .grid-section {
+            display: grid;
+            grid-template-columns: repeat(3, 160px);
+            grid-auto-rows: minmax(160px, auto);
+            gap: 15px;
+        }
+
+        .main-content {
+            background-color: var(--bg-light);
+            border: 2px solid var(--bg-lighter);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.2s ease;
+        }
+
+        .main-content:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            border-color: var(--fg-dark);
+        }
+
+        h1 {
+            font-size: 1.1rem;
+            margin: 0 0 12px 0;
+            text-transform: lowercase;
+        }
+
+        .color-green h1 {
+            color: var(--green);
+        }
+
+        .main-content.color-green:hover {
+            border-color: var(--green);
+        }
+
+        .color-aqua h1 {
+            color: var(--aqua);
+        }
+
+        .main-content.color-aqua:hover {
+            border-color: var(--aqua);
+        }
+
+        .color-blue h1 {
+            color: var(--blue);
+        }
+
+        .main-content.color-blue:hover {
+            border-color: var(--blue);
+        }
+
+        .color-yellow h1 {
+            color: var(--yellow);
+        }
+
+        .main-content.color-yellow:hover {
+            border-color: var(--yellow);
+        }
+
+        .color-orange h1 {
+            color: var(--orange);
+        }
+
+        .main-content.color-orange:hover {
+            border-color: var(--orange);
+        }
+
+        .color-purple h1 {
+            color: var(--purple);
+        }
+
+        .main-content.color-purple:hover {
+            border-color: var(--purple);
+        }
+
+        .color-red h1 {
+            color: var(--red);
+        }
+
+        .main-content.color-red:hover {
+            border-color: var(--red);
+        }
+
+        .color-fg h1 {
+            color: var(--fg);
+        }
+
+        .main-content.color-fg:hover {
+            border-color: var(--fg);
+        }
+
+        ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        a {
+            color: var(--fg-dark);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        a:hover {
+            color: var(--fg);
+        }
+
+        .media-section {
+            width: 220px;
+            border-radius: 12px;
+            overflow: hidden;
+            background-color: var(--bg-light);
+            border: 2px solid var(--bg-lighter);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .media-section video,
+        .media-section img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .main-column {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .search-form {
+            display: flex;
+            width: 100%;
+        }
+
+        .search-form input {
+            width: 100%;
+            box-sizing: border-box;
+            background-color: var(--bg-light);
+            border: 2px solid var(--bg-lighter);
+            border-radius: 12px;
+            padding: 15px;
+            color: var(--fg);
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .search-form input:focus {
+            border-color: var(--fg-dark);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            transform: translateY(-4px);
+        }
+
+        .search-form input::placeholder {
+            color: var(--fg-dark);
+            text-transform: lowercase;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column-reverse;
+                align-items: center;
+                margin: 40px 0;
+            }
+
+            .grid-section {
+                grid-template-columns: repeat(2, 140px);
+                grid-auto-rows: minmax(140px, auto);
+            }
+
+            .media-section {
+                width: 100%;
+                max-width: 300px;
+                height: 150px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+    <div class="container">
+        <div class="main-column">
+            <div class="grid-section">
+                <div class="main-content color-green">
+                    <h1>most used</h1>
+                    <ul>
+                        <li><a href="https://studio.youtube.com/">youtube studio</a></li>
+                        <li><a href="https://web.whatsapp.com/">whatsapp</a></li>
+                        <li><a href="https://pinterest.com/">pinterest</a></li>
+                        <li><a href="https://drive.google.com/">google drive</a></li>
+                    </ul>
+                </div>
+                <div class="main-content color-aqua">
+                    <h1>work</h1>
+                    <ul>
+                        <li><a href="https://www.notion.so/">notion</a></li>
+                        <li><a href="https://mail.google.com/">gmail</a></li>
+                        <li><a href="https://mail.proton.me/">proton mail</a></li>
+                        <li><a href="https://github.com/">github</a></li>
+                    </ul>
+                </div>
+                <div class="main-content color-blue">
+                    <h1>social</h1>
+                    <ul>
+                        <li><a href="https://www.reddit.com/">reddit</a></li>
+                        <li><a href="https://twitter.com/">x (ruined twitter)</a></li>
+                        <li><a href="https://www.tiktok.com/">tiktok</a></li>
+                    </ul>
+                </div>
+                <div class="main-content color-yellow">
+                    <h1>media</h1>
+                    <ul>
+                        <li><a href="https://www.youtube.com/feed/subscriptions">youtube</a></li>
+                        <li><a href="https://music.youtube.com/">youtube music</a></li>
+                        <li><a href="https://animepahe.pw/">animepahe</a></li>
+                    </ul>
+                </div>
+                <div class="main-content color-orange">
+                    <h1>tools</h1>
+                    <ul>
+                        <li><a href="https://cobalt.tools/">cobalt</a></li>
+                        <li><a href="https://fmhy.net/">fmhy</a></li>
+                        <li><a href="https://www.axekin.com/">axekin</a></li>
+                    </ul>
+                </div>
+                <div class="main-content color-purple">
+                    <h1>misc</h1>
+                    <ul>
+                        <li><a href="https://geoguessr.com/">geoguessr</a></li>
+                        <li><a href="https://monkeytype.com/">monkeytype</a></li>
+                    </ul>
+                </div>
+                <div class="main-content color-red">
+                    <h1>ai stuff</h1>
+                    <ul>
+                        <li><a href="https://gemini.google.com/">gemini</a></li>
+                        <li><a href="https://notebooklm.google.com/">notebooklm</a></li>
+                        <li><a href="https://chat.qwen.ai/">qwen</a></li>
+                        <li><a href="https://chat.deepseek.com/">deepseek</a></li>
+                    </ul>
+                </div>
+                <div class="main-content color-fg">
+                    <h1>shop stuff</h1>
+                    <ul>
+                        <li><a href="https://www.tokopedia.com/">tokopedia</a></li>
+                        <li><a href="https://shopee.co.id/">shopee</a></li>
+                        <li><a href="https://kyou.id/">kyou</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <form action="https://duckduckgo.com/" method="get" class="search-form">
+                <input type="text" name="q" placeholder="search duckduckgo..." autocomplete="off" autofocus>
+            </form>
+        </div>
+
+        <div class="media-section">
+            <img src="https://media1.tenor.com/m/SEtFOfAsVuMAAAAC/ryo-yamada-ryo.gif" alt="placeholder">
+        </div>
+    </div>
+</body>
+
+</html>
