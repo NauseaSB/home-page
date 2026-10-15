@@ -5,8 +5,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Home</title>
+    <script>
+        // Apply the saved theme before first paint to avoid a flash of the default palette.
+        (function () {
+            try {
+                const saved = JSON.parse(localStorage.getItem('homePageTheme')) || {};
+                const family = saved.family || 'everforest';
+                const preference = saved.mode || 'dark';
+                const mode = preference === 'auto'
+                    ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+                    : preference;
+                document.documentElement.dataset.theme = `${family}-${mode}`;
+            } catch (e) { /* fall back to :root defaults */ }
+        })();
+    </script>
     <style>
+        /* ==========================================================================
+           1. DESIGN TOKENS, THEMES & RESET
+           ========================================================================== */
         :root {
+            --panel-width: min(340px, 100vw);
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Every theme defines the same 12 tokens. Order matters: the default
+           (:root) block comes first so any [data-theme] block overrides it. */
+        :root,
+        [data-theme="everforest-dark"] {
+            color-scheme: dark;
             --bg: #2b3339;
             --bg-light: #323d43;
             --bg-lighter: #3a454a;
@@ -21,6 +47,250 @@
             --purple: #d699b6;
         }
 
+        [data-theme="everforest-light"] {
+            color-scheme: light;
+            --bg: #fdf6e3;
+            --bg-light: #f4f0d9;
+            --bg-lighter: #e0dcc7;
+            --fg: #5c6a72;
+            --fg-dark: #829181;
+            --red: #f85552;
+            --orange: #f57d26;
+            --yellow: #dfa000;
+            --green: #8da101;
+            --aqua: #35a77c;
+            --blue: #3a94c5;
+            --purple: #df69ba;
+        }
+
+        [data-theme="dracula-dark"] {
+            color-scheme: dark;
+            --bg: #282a36;
+            --bg-light: #343746;
+            --bg-lighter: #44475a;
+            --fg: #f8f8f2;
+            --fg-dark: #a4abcb;
+            --red: #ff5555;
+            --orange: #ffb86c;
+            --yellow: #f1fa8c;
+            --green: #50fa7b;
+            --aqua: #8be9fd;
+            --blue: #bd93f9;
+            --purple: #ff79c6;
+        }
+
+        [data-theme="dracula-light"] {
+            color-scheme: light;
+            --bg: #fffbeb;
+            --bg-light: #f5f0db;
+            --bg-lighter: #dedccf;
+            --fg: #1f1f1f;
+            --fg-dark: #6c664b;
+            --red: #cb3a2a;
+            --orange: #a34d14;
+            --yellow: #846e15;
+            --green: #14710a;
+            --aqua: #036a96;
+            --blue: #644ac9;
+            --purple: #a3144d;
+        }
+
+        [data-theme="tokyonight-dark"] {
+            color-scheme: dark;
+            --bg: #1a1b26;
+            --bg-light: #24283b;
+            --bg-lighter: #2f3549;
+            --fg: #c0caf5;
+            --fg-dark: #a9b1d6;
+            --red: #f7768e;
+            --orange: #ff9e64;
+            --yellow: #e0af68;
+            --green: #9ece6a;
+            --aqua: #73daca;
+            --blue: #7aa2f7;
+            --purple: #bb9af7;
+        }
+
+        [data-theme="tokyonight-light"] {
+            color-scheme: light;
+            --bg: #e1e2e7;
+            --bg-light: #e9e9ed;
+            --bg-lighter: #c4c8da;
+            --fg: #3760bf;
+            --fg-dark: #6172b0;
+            --red: #f52a65;
+            --orange: #b15c00;
+            --yellow: #8c6c3e;
+            --green: #587539;
+            --aqua: #118c74;
+            --blue: #2e7de9;
+            --purple: #9854f1;
+        }
+
+        [data-theme="catppuccin-dark"] {
+            color-scheme: dark;
+            --bg: #1e1e2e;
+            --bg-light: #313244;
+            --bg-lighter: #45475a;
+            --fg: #cdd6f4;
+            --fg-dark: #a6adc8;
+            --red: #f38ba8;
+            --orange: #fab387;
+            --yellow: #f9e2af;
+            --green: #a6e3a1;
+            --aqua: #94e2d5;
+            --blue: #89b4fa;
+            --purple: #cba6f7;
+        }
+
+        [data-theme="catppuccin-light"] {
+            color-scheme: light;
+            --bg: #eff1f5;
+            --bg-light: #e6e9ef;
+            --bg-lighter: #ccd0da;
+            --fg: #4c4f69;
+            --fg-dark: #6c6f85;
+            --red: #d20f39;
+            --orange: #fe640b;
+            --yellow: #df8e1d;
+            --green: #40a02b;
+            --aqua: #179299;
+            --blue: #1e66f5;
+            --purple: #8839ef;
+        }
+
+        [data-theme="gruvbox-dark"] {
+            color-scheme: dark;
+            --bg: #282828;
+            --bg-light: #3c3836;
+            --bg-lighter: #504945;
+            --fg: #ebdbb2;
+            --fg-dark: #a89984;
+            --red: #fb4934;
+            --orange: #fe8019;
+            --yellow: #fabd2f;
+            --green: #b8bb26;
+            --aqua: #8ec07c;
+            --blue: #83a598;
+            --purple: #d3869b;
+        }
+
+        [data-theme="gruvbox-light"] {
+            color-scheme: light;
+            --bg: #fbf1c7;
+            --bg-light: #f2e5bc;
+            --bg-lighter: #d5c4a1;
+            --fg: #3c3836;
+            --fg-dark: #7c6f64;
+            --red: #9d0006;
+            --orange: #af3a03;
+            --yellow: #b57614;
+            --green: #79740e;
+            --aqua: #427b58;
+            --blue: #076678;
+            --purple: #8f3f71;
+        }
+
+        [data-theme="nord-dark"] {
+            color-scheme: dark;
+            --bg: #2e3440;
+            --bg-light: #3b4252;
+            --bg-lighter: #434c5e;
+            --fg: #eceff4;
+            --fg-dark: #b4bccb;
+            --red: #bf616a;
+            --orange: #d08770;
+            --yellow: #ebcb8b;
+            --green: #a3be8c;
+            --aqua: #8fbcbb;
+            --blue: #81a1c1;
+            --purple: #b48ead;
+        }
+
+        [data-theme="nord-light"] {
+            color-scheme: light;
+            --bg: #eceff4;
+            --bg-light: #e5e9f0;
+            --bg-lighter: #d8dee9;
+            --fg: #2e3440;
+            --fg-dark: #4c566a;
+            --red: #bf616a;
+            --orange: #c5714f;
+            --yellow: #b48a2c;
+            --green: #6f8f55;
+            --aqua: #5e9a99;
+            --blue: #5e81ac;
+            --purple: #a0739a;
+        }
+
+        [data-theme="ayu-dark"] {
+            color-scheme: dark;
+            --bg: #0b0e14;
+            --bg-light: #131721;
+            --bg-lighter: #1f2430;
+            --fg: #bfbdb6;
+            --fg-dark: #6c7380;
+            --red: #f07178;
+            --orange: #ff8f40;
+            --yellow: #ffb454;
+            --green: #aad94c;
+            --aqua: #95e6cb;
+            --blue: #59c2ff;
+            --purple: #d2a6ff;
+        }
+
+        [data-theme="ayu-light"] {
+            color-scheme: light;
+            --bg: #f8f9fa;
+            --bg-light: #f0f1f4;
+            --bg-lighter: #e1e4e8;
+            --fg: #5c6166;
+            --fg-dark: #8a9199;
+            --red: #f07178;
+            --orange: #fa8d3e;
+            --yellow: #f2ae49;
+            --green: #86b300;
+            --aqua: #4cbf99;
+            --blue: #399ee6;
+            --purple: #a37acc;
+        }
+
+        [data-theme="rosepine-dark"] {
+            color-scheme: dark;
+            --bg: #191724;
+            --bg-light: #1f1d2e;
+            --bg-lighter: #26233a;
+            --fg: #e0def4;
+            --fg-dark: #908caa;
+            --red: #eb6f92;
+            --orange: #ebbcba;
+            --yellow: #f6c177;
+            --green: #87b896;
+            --aqua: #9ccfd8;
+            --blue: #3e8fb0;
+            --purple: #c4a7e7;
+        }
+
+        [data-theme="rosepine-light"] {
+            color-scheme: light;
+            --bg: #faf4ed;
+            --bg-light: #fffaf3;
+            --bg-lighter: #f2e9e1;
+            --fg: #575279;
+            --fg-dark: #797593;
+            --red: #b4637a;
+            --orange: #d7827e;
+            --yellow: #ea9d34;
+            --green: #4d8b6e;
+            --aqua: #56949f;
+            --blue: #286983;
+            --purple: #907aa9;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             background-color: var(--bg);
             color: var(--fg);
@@ -30,150 +300,32 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
+        /* ==========================================================================
+           2. LAYOUT & SEARCH
+           ========================================================================== */
         .container {
             display: flex;
             flex-direction: row;
             gap: 20px;
             align-items: stretch;
             max-width: 90vw;
+            transition: transform 0.35s var(--ease-out);
+        }
+
+        .main-column {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
         }
 
         .grid-section {
             display: grid;
             grid-template-columns: repeat(3, 160px);
             grid-auto-rows: minmax(160px, auto);
-            gap: 15px;
-        }
-
-        .main-content {
-            background-color: var(--bg-light);
-            border: 2px solid var(--bg-lighter);
-            border-radius: 12px;
-            padding: 15px;
-            display: flex;
-            flex-direction: column;
-            transition: all 0.2s ease;
-        }
-
-        .main-content:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-            border-color: var(--fg-dark);
-        }
-
-        h1 {
-            font-size: 1.1rem;
-            margin: 0 0 12px 0;
-            text-transform: lowercase;
-        }
-
-        .color-green h1 {
-            color: var(--green);
-        }
-
-        .main-content.color-green:hover {
-            border-color: var(--green);
-        }
-
-        .color-aqua h1 {
-            color: var(--aqua);
-        }
-
-        .main-content.color-aqua:hover {
-            border-color: var(--aqua);
-        }
-
-        .color-blue h1 {
-            color: var(--blue);
-        }
-
-        .main-content.color-blue:hover {
-            border-color: var(--blue);
-        }
-
-        .color-yellow h1 {
-            color: var(--yellow);
-        }
-
-        .main-content.color-yellow:hover {
-            border-color: var(--yellow);
-        }
-
-        .color-orange h1 {
-            color: var(--orange);
-        }
-
-        .main-content.color-orange:hover {
-            border-color: var(--orange);
-        }
-
-        .color-purple h1 {
-            color: var(--purple);
-        }
-
-        .main-content.color-purple:hover {
-            border-color: var(--purple);
-        }
-
-        .color-red h1 {
-            color: var(--red);
-        }
-
-        .main-content.color-red:hover {
-            border-color: var(--red);
-        }
-
-        .color-fg h1 {
-            color: var(--fg);
-        }
-
-        .main-content.color-fg:hover {
-            border-color: var(--fg);
-        }
-
-        ul {
-            margin: 0;
-            padding: 0;
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        a {
-            color: var(--fg-dark);
-            text-decoration: none;
-            font-size: 0.95rem;
-            transition: color 0.2s;
-        }
-
-        a:hover {
-            color: var(--fg);
-        }
-
-        .media-section {
-            width: 220px;
-            border-radius: 12px;
-            overflow: hidden;
-            background-color: var(--bg-light);
-            border: 2px solid var(--bg-lighter);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .media-section video,
-        .media-section img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .main-column {
-            display: flex;
-            flex-direction: column;
             gap: 15px;
         }
 
@@ -184,7 +336,6 @@
 
         .search-form input {
             width: 100%;
-            box-sizing: border-box;
             background-color: var(--bg-light);
             border: 2px solid var(--bg-lighter);
             border-radius: 12px;
@@ -207,6 +358,850 @@
             text-transform: lowercase;
         }
 
+        /* ==========================================================================
+           3. BENTO CARDS & COLOR ACCENTS
+           ========================================================================== */
+        .color-green {
+            --accent: var(--green);
+        }
+
+        .color-aqua {
+            --accent: var(--aqua);
+        }
+
+        .color-blue {
+            --accent: var(--blue);
+        }
+
+        .color-yellow {
+            --accent: var(--yellow);
+        }
+
+        .color-orange {
+            --accent: var(--orange);
+        }
+
+        .color-purple {
+            --accent: var(--purple);
+        }
+
+        .color-red {
+            --accent: var(--red);
+        }
+
+        .color-fg {
+            --accent: var(--fg);
+        }
+
+        .main-content {
+            background-color: var(--bg-light);
+            border: 2px solid var(--bg-lighter);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .main-content h1 {
+            font-size: 1.1rem;
+            margin: 0 0 12px 0;
+            text-transform: lowercase;
+            word-break: break-word;
+            color: var(--accent, var(--fg));
+        }
+
+        ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        a {
+            color: var(--fg-dark);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+            word-break: break-word;
+        }
+
+        a:hover {
+            color: var(--fg);
+        }
+
+        .fake-link {
+            color: var(--fg-dark);
+            font-size: 0.95rem;
+            cursor: default;
+            word-break: break-word;
+        }
+
+        /* ==========================================================================
+           4. MEDIA SECTION (IMAGE / GIF)
+           ========================================================================== */
+        .media-section {
+            width: 220px;
+            border-radius: 12px;
+            overflow: hidden;
+            background-color: var(--bg-light);
+            border: 2px solid var(--bg-lighter);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .media-section img,
+        .media-section video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .media-preview-container {
+            width: 100%;
+            height: 180px;
+            background: var(--bg);
+            border: 2px solid var(--bg-lighter);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 5px;
+        }
+
+        .media-preview-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        /* ==========================================================================
+           5. EDIT MODE CONTROLS & OVERLAYS
+           ========================================================================== */
+        .controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .btn {
+            background: var(--bg-light);
+            color: var(--fg);
+            border: 2px solid var(--bg-lighter);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: bold;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            border-color: var(--fg-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: var(--green);
+            color: var(--bg);
+            border-color: var(--green);
+        }
+
+        .btn-primary:hover {
+            border-color: var(--fg);
+        }
+
+        .btn-danger {
+            background: var(--red);
+            color: var(--bg);
+            border-color: var(--red);
+        }
+
+        .btn-danger:hover {
+            border-color: var(--fg);
+        }
+
+        /* Edit Mode Highlights */
+        .main-content.edit-active,
+        .media-section.edit-active {
+            border: 2px dashed var(--fg-dark);
+            cursor: pointer;
+        }
+
+        .media-section.edit-active:hover {
+            border-color: var(--fg);
+        }
+
+        .edit-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            cursor: pointer;
+            border-radius: 10px;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .edit-active:hover .edit-overlay {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .edit-overlay span {
+            background: var(--bg);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: var(--fg);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .delete-box-btn {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            z-index: 10;
+            background: var(--red);
+            color: var(--bg);
+            border: 2px solid var(--bg);
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .main-content.edit-active:hover .delete-box-btn {
+            opacity: 1;
+        }
+
+        .delete-box-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .add-box-card {
+            border: 2px dashed var(--fg-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: transparent;
+            color: var(--fg-dark);
+            font-size: 3rem;
+            transition: all 0.2s ease;
+        }
+
+        .add-box-card:hover {
+            border-color: var(--fg);
+            color: var(--fg);
+            background: var(--bg-light);
+        }
+
+        /* ==========================================================================
+           6. MODAL SYSTEM
+           ========================================================================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: color-mix(in srgb, var(--bg) 80%, transparent);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--bg-light);
+            border: 2px solid var(--bg-lighter);
+            padding: 25px;
+            border-radius: 12px;
+            width: 450px;
+            max-width: 90vw;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transform: translateY(20px);
+            transition: transform 0.25s ease;
+        }
+
+        .modal-overlay.show .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+            color: var(--fg);
+            border-bottom: 2px solid var(--bg-lighter);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--fg-dark);
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            background: var(--bg);
+            border: 2px solid var(--bg-lighter);
+            color: var(--fg);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--fg-dark);
+        }
+
+        .helper-text {
+            font-size: 0.8rem;
+            color: var(--fg-dark);
+            margin-top: 4px;
+        }
+
+        .modal-link-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .btn-remove-link {
+            background: var(--red);
+            color: var(--bg);
+            border: none;
+            border-radius: 6px;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.1s ease;
+            flex-shrink: 0;
+        }
+
+        .btn-remove-link:hover {
+            transform: scale(1.1);
+        }
+
+        .btn-add-link {
+            background: var(--bg-lighter);
+            color: var(--fg);
+            border: 2px dashed var(--fg-dark);
+            border-radius: 8px;
+            width: 100%;
+            padding: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            margin-top: 5px;
+        }
+
+        .btn-add-link:hover {
+            background: var(--fg-dark);
+            color: var(--bg);
+            border-color: var(--fg);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 2px solid var(--bg-lighter);
+        }
+
+        .modal-actions.space-between {
+            justify-content: space-between;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Custom Scrollbar */
+        .modal-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-content::-webkit-scrollbar-track {
+            background: var(--bg-light);
+        }
+
+        .modal-content::-webkit-scrollbar-thumb {
+            background: var(--bg-lighter);
+            border-radius: 4px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb:hover {
+            background: var(--fg-dark);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==========================================================================
+           7. CUSTOMIZE PANEL (THEMING)
+           ========================================================================== */
+        .icon {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .btn-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .side-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: var(--panel-width);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-light);
+            border-left: 2px solid var(--bg-lighter);
+            box-shadow: -12px 0 30px rgba(0, 0, 0, 0.25);
+            z-index: 900;
+            transform: translateX(100%);
+            visibility: hidden;
+            transition: transform 0.35s var(--ease-out), visibility 0s linear 0.35s,
+                background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .side-panel.open {
+            transform: translateX(0);
+            visibility: visible;
+            transition: transform 0.35s var(--ease-out), visibility 0s,
+                background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 20px;
+            border-bottom: 2px solid var(--bg-lighter);
+        }
+
+        .panel-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: none;
+            border: none;
+            border-radius: 8px;
+            color: var(--fg-dark);
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.25s var(--ease-out);
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-lighter);
+            color: var(--fg);
+            transform: rotate(90deg);
+        }
+
+        .panel-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 26px;
+        }
+
+        .panel-section h3 {
+            margin: 0 0 10px;
+            font-size: 0.75rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--fg-dark);
+        }
+
+        .panel-footer {
+            padding: 16px 20px;
+            border-top: 2px solid var(--bg-lighter);
+        }
+
+        /* Docked Controls inside Theme Panel */
+        .panel-footer .controls {
+            position: static;
+            width: 100%;
+            gap: 8px;
+        }
+
+        .panel-footer .controls .btn {
+            flex: 1;
+            padding: 10px 10px;
+            font-size: 0.9rem;
+            background: var(--bg);
+        }
+
+        .panel-footer .controls .btn-primary {
+            background: var(--green);
+        }
+
+        .panel-footer .controls .btn-danger {
+            background: var(--red);
+        }
+
+        .panel-footer .controls .btn-icon {
+            gap: 6px;
+        }
+
+        /* Segmented Light / Dark / Auto switch with sliding indicator */
+        .segmented {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            padding: 4px;
+            background: var(--bg);
+            border: 2px solid var(--bg-lighter);
+            border-radius: 10px;
+        }
+
+        .segmented button {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 4px;
+            background: none;
+            border: none;
+            border-radius: 7px;
+            color: var(--fg-dark);
+            font-family: inherit;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .segmented button:hover {
+            color: var(--fg);
+        }
+
+        .segmented button[aria-checked="true"] {
+            color: var(--bg);
+            font-weight: bold;
+        }
+
+        .segmented .icon {
+            width: 15px;
+            height: 15px;
+        }
+
+        .segmented-indicator {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 4px;
+            width: calc((100% - 8px) / 3);
+            background: var(--green);
+            border-radius: 7px;
+            transform: translateX(calc(var(--index, 1) * 100%));
+            transition: transform 0.3s var(--ease-out), background-color 0.3s ease;
+        }
+
+        /* Theme cards: each card has its own data-theme, so it renders in its own palette.
+           --ring / --panel-bg are resolved here, from the *page* theme, before cards override tokens. */
+        .theme-grid {
+            --ring: var(--green);
+            --panel-bg: var(--bg-light);
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .theme-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 8px;
+            background: var(--bg-light);
+            color: var(--fg);
+            border: 2px solid var(--bg-lighter);
+            border-radius: 10px;
+            font-family: inherit;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.2s var(--ease-out), border-color 0.2s ease, box-shadow 0.2s ease;
+            animation: card-in 0.45s var(--ease-out) backwards;
+        }
+
+        .theme-card:nth-child(2) {
+            animation-delay: 0.04s;
+        }
+
+        .theme-card:nth-child(3) {
+            animation-delay: 0.08s;
+        }
+
+        .theme-card:nth-child(4) {
+            animation-delay: 0.12s;
+        }
+
+        .theme-card:nth-child(5) {
+            animation-delay: 0.16s;
+        }
+
+        .theme-card:nth-child(6) {
+            animation-delay: 0.20s;
+        }
+
+        .theme-card:nth-child(7) {
+            animation-delay: 0.24s;
+        }
+
+        .theme-card:nth-child(8) {
+            animation-delay: 0.28s;
+        }
+
+        @keyframes card-in {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.97);
+            }
+        }
+
+        .theme-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .theme-card:focus-visible {
+            outline: 2px solid var(--ring);
+            outline-offset: 2px;
+        }
+
+        .theme-card.active {
+            border-color: var(--ring);
+            box-shadow: 0 0 0 2px var(--ring);
+        }
+
+        .theme-card i {
+            display: block;
+        }
+
+        .theme-preview {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr) 0.9fr;
+            grid-template-rows: 1fr auto;
+            gap: 4px;
+            height: 64px;
+            padding: 6px;
+            background: var(--bg);
+            border-radius: 6px;
+        }
+
+        .tp-tile,
+        .tp-search {
+            background: var(--bg-light);
+            border: 1px solid var(--bg-lighter);
+            border-radius: 3px;
+        }
+
+        .tp-tile {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding: 4px;
+        }
+
+        .tp-head {
+            width: 60%;
+            height: 3px;
+            border-radius: 2px;
+        }
+
+        .tp-line {
+            width: 85%;
+            height: 2px;
+            border-radius: 2px;
+            background: var(--fg-dark);
+            opacity: 0.5;
+        }
+
+        .tp-line.short {
+            width: 55%;
+        }
+
+        .tp-media {
+            grid-column: 4;
+            grid-row: 1 / span 2;
+            border-radius: 3px;
+            background: linear-gradient(160deg, var(--purple), var(--blue) 55%, var(--aqua));
+            opacity: 0.85;
+        }
+
+        .tp-search {
+            grid-column: 1 / span 3;
+            height: 8px;
+        }
+
+        .theme-meta {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.25;
+        }
+
+        .theme-name {
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .theme-variant {
+            font-size: 0.72rem;
+            color: var(--fg-dark);
+        }
+
+        .theme-swatches {
+            display: flex;
+            gap: 3px;
+        }
+
+        .theme-swatches i {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .sw-red {
+            background: var(--red);
+        }
+
+        .sw-orange {
+            background: var(--orange);
+        }
+
+        .sw-yellow {
+            background: var(--yellow);
+        }
+
+        .sw-green {
+            background: var(--green);
+        }
+
+        .sw-aqua {
+            background: var(--aqua);
+        }
+
+        .sw-blue {
+            background: var(--blue);
+        }
+
+        .sw-purple {
+            background: var(--purple);
+        }
+
+        .theme-check {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            border: 2px solid var(--panel-bg);
+            background: var(--ring);
+            color: var(--panel-bg);
+            font-size: 0.75rem;
+            font-weight: bold;
+            transform: scale(0);
+            transition: transform 0.25s var(--ease-out);
+        }
+
+        .theme-card.active .theme-check {
+            transform: scale(1);
+        }
+
+        .panel-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .panel-body::-webkit-scrollbar-thumb {
+            background: var(--bg-lighter);
+            border-radius: 4px;
+        }
+
+        /* Re-center main content on wide screens when the theme panel is open */
+        @media (min-width: 1100px) {
+            body.panel-open .container {
+                transform: translateX(calc(var(--panel-width) / -2));
+            }
+        }
+
+        /* ==========================================================================
+           8. RESPONSIVE DESIGN
+           ========================================================================== */
         @media (max-width: 768px) {
             .container {
                 flex-direction: column-reverse;
@@ -225,91 +1220,782 @@
                 height: 150px;
             }
         }
-    </style>
 
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
 </head>
 
 <body>
     <div class="container">
-        <div class="main-column">
-            <div class="grid-section">
-                <div class="main-content color-green">
-                    <h1>most used</h1>
-                    <ul>
-                        <li><a href="https://studio.youtube.com/">youtube studio</a></li>
-                        <li><a href="https://web.whatsapp.com/">whatsapp</a></li>
-                        <li><a href="https://pinterest.com/">pinterest</a></li>
-                        <li><a href="https://drive.google.com/">google drive</a></li>
-                    </ul>
-                </div>
-                <div class="main-content color-aqua">
-                    <h1>work</h1>
-                    <ul>
-                        <li><a href="https://www.notion.so/">notion</a></li>
-                        <li><a href="https://mail.google.com/">gmail</a></li>
-                        <li><a href="https://mail.proton.me/">proton mail</a></li>
-                        <li><a href="https://github.com/">github</a></li>
-                    </ul>
-                </div>
-                <div class="main-content color-blue">
-                    <h1>social</h1>
-                    <ul>
-                        <li><a href="https://www.reddit.com/">reddit</a></li>
-                        <li><a href="https://twitter.com/">x (ruined twitter)</a></li>
-                        <li><a href="https://www.tiktok.com/">tiktok</a></li>
-                    </ul>
-                </div>
-                <div class="main-content color-yellow">
-                    <h1>media</h1>
-                    <ul>
-                        <li><a href="https://www.youtube.com/feed/subscriptions">youtube</a></li>
-                        <li><a href="https://music.youtube.com/">youtube music</a></li>
-                        <li><a href="https://animepahe.pw/">animepahe</a></li>
-                    </ul>
-                </div>
-                <div class="main-content color-orange">
-                    <h1>tools</h1>
-                    <ul>
-                        <li><a href="https://cobalt.tools/">cobalt</a></li>
-                        <li><a href="https://fmhy.net/">fmhy</a></li>
-                        <li><a href="https://www.axekin.com/">axekin</a></li>
-                    </ul>
-                </div>
-                <div class="main-content color-purple">
-                    <h1>misc</h1>
-                    <ul>
-                        <li><a href="https://geoguessr.com/">geoguessr</a></li>
-                        <li><a href="https://monkeytype.com/">monkeytype</a></li>
-                    </ul>
-                </div>
-                <div class="main-content color-red">
-                    <h1>ai stuff</h1>
-                    <ul>
-                        <li><a href="https://gemini.google.com/">gemini</a></li>
-                        <li><a href="https://notebooklm.google.com/">notebooklm</a></li>
-                        <li><a href="https://chat.qwen.ai/">qwen</a></li>
-                        <li><a href="https://chat.deepseek.com/">deepseek</a></li>
-                    </ul>
-                </div>
-                <div class="main-content color-fg">
-                    <h1>shop stuff</h1>
-                    <ul>
-                        <li><a href="https://www.tokopedia.com/">tokopedia</a></li>
-                        <li><a href="https://shopee.co.id/">shopee</a></li>
-                        <li><a href="https://kyou.id/">kyou</a></li>
-                    </ul>
-                </div>
-            </div>
+        <main class="main-column">
+            <!-- Bento grid dynamically injected here -->
+            <div class="grid-section" id="grid-section"></div>
 
             <form action="https://duckduckgo.com/" method="get" class="search-form">
                 <input type="text" name="q" placeholder="search duckduckgo..." autocomplete="off" autofocus>
             </form>
+        </main>
+
+        <aside class="media-section" id="media-section">
+            <img id="dynamic-img" src="" alt="dashboard media">
+            <div class="edit-overlay" id="media-edit-overlay">
+                <span>Change Media</span>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Action Controls (docks into #panel-footer when the theme panel is open) -->
+    <div class="controls" id="controls">
+        <button type="button" id="reset-btn" class="btn btn-danger hidden">Reset</button>
+        <button type="button" id="customize-btn" class="btn btn-icon hidden" title="Switch to theme editor"
+            aria-controls="theme-panel" aria-expanded="false">
+            <svg class="icon" id="customize-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+            <span id="customize-btn-label">Theme</span>
+        </button>
+        <button type="button" id="toggle-edit-btn" class="btn">Edit</button>
+    </div>
+
+    <!-- Customize Panel (slides in from the right when Theme mode is active) -->
+    <aside id="theme-panel" class="side-panel" aria-labelledby="theme-panel-title" aria-hidden="true" inert>
+        <header class="panel-header">
+            <h2 id="theme-panel-title">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22a10 10 0 1 1 10-10c0 2.5-2 4-4.5 4H15a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 22z" />
+                    <circle cx="7.5" cy="11.5" r="1.2" fill="currentColor" />
+                    <circle cx="10.5" cy="7.5" r="1.2" fill="currentColor" />
+                    <circle cx="15.5" cy="7.5" r="1.2" fill="currentColor" />
+                </svg>
+                Customize
+            </h2>
+            <button type="button" class="icon-btn" id="theme-panel-close" title="Close panel" aria-label="Close panel">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" aria-hidden="true">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+            </button>
+        </header>
+
+        <div class="panel-body">
+            <section class="panel-section">
+                <h3>Appearance</h3>
+                <!-- Button order must match MODE_ORDER in the script -->
+                <div class="segmented" id="mode-switch" role="radiogroup" aria-label="Color mode">
+                    <button type="button" role="radio" data-mode="light" aria-checked="false">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4" />
+                            <path
+                                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                        </svg>
+                        <span>Light</span>
+                    </button>
+                    <button type="button" role="radio" data-mode="dark" aria-checked="false">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                        <span>Dark</span>
+                    </button>
+                    <button type="button" role="radio" data-mode="auto" aria-checked="false">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+                        </svg>
+                        <span>Auto</span>
+                    </button>
+                    <span class="segmented-indicator" aria-hidden="true"></span>
+                </div>
+            </section>
+
+            <section class="panel-section">
+                <h3>Color Theme</h3>
+                <!-- Theme cards are rendered by renderThemeGrid() -->
+                <div class="theme-grid" id="theme-grid"></div>
+            </section>
         </div>
 
-        <div class="media-section">
-            <img src="https://media1.tenor.com/m/SEtFOfAsVuMAAAAC/ryo-yamada-ryo.gif" alt="placeholder">
+        <footer class="panel-footer" id="panel-footer"></footer>
+    </aside>
+
+    <!-- Modal: Edit Bento Box -->
+    <div id="edit-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title-heading">
+        <div class="modal-content">
+            <h2 id="modal-title-heading">Edit Box</h2>
+            <div class="form-group">
+                <label for="modal-title">Title</label>
+                <input type="text" id="modal-title" class="form-control" placeholder="Box title">
+            </div>
+            <div class="form-group">
+                <label for="modal-color">Color</label>
+                <select id="modal-color" class="form-control">
+                    <option value="color-green">Green</option>
+                    <option value="color-aqua">Aqua</option>
+                    <option value="color-blue">Blue</option>
+                    <option value="color-yellow">Yellow</option>
+                    <option value="color-orange">Orange</option>
+                    <option value="color-purple">Purple</option>
+                    <option value="color-red">Red</option>
+                    <option value="color-fg">White</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Links</label>
+                <div id="modal-links-container"></div>
+                <button type="button" class="btn-add-link" id="modal-add-link">+ Add Link</button>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn" id="modal-cancel">Cancel</button>
+                <button type="button" class="btn btn-primary" id="modal-save">Save</button>
+            </div>
         </div>
     </div>
+
+    <!-- Modal: Change Media (Image / GIF) -->
+    <div id="media-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="media-modal-heading">
+        <div class="modal-content">
+            <h2 id="media-modal-heading">Change Media (Image / GIF)</h2>
+            <div class="form-group">
+                <label for="media-modal-url">Online URL (Image or animated GIF)</label>
+                <input type="url" id="media-modal-url" class="form-control"
+                    placeholder="https://... (.gif, .png, .jpg, .webp)">
+            </div>
+            <div class="form-group">
+                <label for="media-modal-file">Or Choose Local File</label>
+                <input type="file" id="media-modal-file" class="form-control"
+                    accept="image/*,.gif,.png,.jpg,.jpeg,.webp">
+                <div class="helper-text">Supports GIF, PNG, JPG, WebP. Converted and stored locally.</div>
+            </div>
+            <div class="form-group">
+                <label for="media-modal-offline">Offline Fallback (Optional URL or Local Path)</label>
+                <input type="text" id="media-modal-offline" class="form-control" placeholder="assets/ryo.jpg">
+            </div>
+            <div class="form-group">
+                <label>Preview</label>
+                <div class="media-preview-container">
+                    <img id="media-modal-preview" src="" alt="Preview">
+                </div>
+            </div>
+            <div class="modal-actions space-between">
+                <button type="button" class="btn btn-danger" id="media-modal-reset">Default</button>
+                <div class="btn-group">
+                    <button type="button" class="btn" id="media-modal-cancel">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="media-modal-save">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. CONSTANTS & DEFAULTS
+           ========================================================================== */
+        const STORAGE_KEYS = {
+            DATA: 'homePageData',
+            MEDIA: 'homePageMedia',
+            THEME: 'homePageTheme'
+        };
+
+        const DEFAULT_MEDIA = {
+            online: "https://media1.tenor.com/m/SEtFOfAsVuMAAAAC/ryo-yamada-ryo.gif",
+            offline: "assets/ryo.jpg"
+        };
+
+        // Each family maps to two CSS blocks: [data-theme="<id>-dark"] and [data-theme="<id>-light"]
+        const THEME_FAMILIES = [
+            { id: 'everforest', name: 'Everforest', variants: { dark: 'Dark', light: 'Light' } },
+            { id: 'dracula', name: 'Dracula', variants: { dark: 'Classic', light: 'Alucard' } },
+            { id: 'tokyonight', name: 'Tokyo Night', variants: { dark: 'Night', light: 'Day' } },
+            { id: 'catppuccin', name: 'Catppuccin', variants: { dark: 'Mocha', light: 'Latte' } },
+            { id: 'gruvbox', name: 'Gruvbox', variants: { dark: 'Dark', light: 'Light' } },
+            { id: 'nord', name: 'Nord', variants: { dark: 'Polar Night', light: 'Snow Storm' } },
+            { id: 'ayu', name: 'Ayu', variants: { dark: 'Dark', light: 'Light' } },
+            { id: 'rosepine', name: 'Rosé Pine', variants: { dark: 'Main', light: 'Dawn' } }
+        ];
+
+        const MODE_ORDER = ['light', 'dark', 'auto'];
+        const SWATCH_COLORS = ['red', 'orange', 'yellow', 'green', 'aqua', 'blue', 'purple'];
+        const DEFAULT_THEME = { family: 'everforest', mode: 'dark' };
+
+        const ICONS = {
+            PALETTE: `
+                <path d="M12 22a10 10 0 1 1 10-10c0 2.5-2 4-4.5 4H15a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 22z"/>
+                <circle cx="7.5" cy="11.5" r="1.2" fill="currentColor"/>
+                <circle cx="10.5" cy="7.5" r="1.2" fill="currentColor"/>
+                <circle cx="15.5" cy="7.5" r="1.2" fill="currentColor"/>
+            `,
+            BENTO: `
+                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="14" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/>
+            `
+        };
+
+        const DEFAULT_DATA = [
+            { id: "box-1", title: "most used", color: "color-green", links: [{ text: "youtube studio", url: "https://studio.youtube.com/" }, { text: "whatsapp", url: "https://web.whatsapp.com/" }, { text: "pinterest", url: "https://pinterest.com/" }, { text: "google drive", url: "https://drive.google.com/" }] },
+            { id: "box-2", title: "work", color: "color-aqua", links: [{ text: "notion", url: "https://www.notion.so/" }, { text: "gmail", url: "https://mail.google.com/" }, { text: "proton mail", url: "https://mail.proton.me/" }, { text: "github", url: "https://github.com/" }] },
+            { id: "box-3", title: "social", color: "color-blue", links: [{ text: "reddit", url: "https://www.reddit.com/" }, { text: "x (ruined twitter)", url: "https://twitter.com/" }, { text: "tiktok", url: "https://www.tiktok.com/" }] },
+            { id: "box-4", title: "media", color: "color-yellow", links: [{ text: "youtube", url: "https://www.youtube.com/feed/subscriptions" }, { text: "youtube music", url: "https://music.youtube.com/" }, { text: "animepahe", url: "https://animepahe.pw/" }] },
+            { id: "box-5", title: "tools", color: "color-orange", links: [{ text: "cobalt", url: "https://cobalt.tools/" }, { text: "fmhy", url: "https://fmhy.net/" }, { text: "axekin", url: "https://www.axekin.com/" }] },
+            { id: "box-6", title: "misc", color: "color-purple", links: [{ text: "geoguessr", url: "https://geoguessr.com/" }, { text: "monkeytype", url: "https://monkeytype.com/" }, { text: "excalidraw", url: "https://www.excalidraw.com/" }] },
+            { id: "box-7", title: "ai stuff", color: "color-red", links: [{ text: "gemini", url: "https://gemini.google.com/" }, { text: "notebooklm", url: "https://notebooklm.google.com/" }, { text: "qwen", url: "https://chat.qwen.ai/" }, { text: "deepseek", url: "https://chat.deepseek.com/" }] },
+            { id: "box-8", title: "shop stuff", color: "color-fg", links: [{ text: "tokopedia", url: "https://www.tokopedia.com/" }, { text: "shopee", url: "https://shopee.co.id/" }, { text: "kyou", url: "https://kyou.id/" }] }
+        ];
+
+        /* ==========================================================================
+           2. DOM CACHE
+           ========================================================================== */
+        const DOM = {
+            grid: document.getElementById('grid-section'),
+            mediaSection: document.getElementById('media-section'),
+            dynamicImg: document.getElementById('dynamic-img'),
+            controls: document.getElementById('controls'),
+            toggleEditBtn: document.getElementById('toggle-edit-btn'),
+            resetBtn: document.getElementById('reset-btn'),
+            customizeBtn: document.getElementById('customize-btn'),
+            customizeBtnIcon: document.getElementById('customize-btn-icon'),
+            customizeBtnLabel: document.getElementById('customize-btn-label'),
+
+            // Customize Panel Elements
+            themePanel: document.getElementById('theme-panel'),
+            themePanelClose: document.getElementById('theme-panel-close'),
+            themeGrid: document.getElementById('theme-grid'),
+            modeSwitch: document.getElementById('mode-switch'),
+            panelFooter: document.getElementById('panel-footer'),
+
+            // Box Modal Elements
+            editModal: document.getElementById('edit-modal'),
+            modalTitle: document.getElementById('modal-title'),
+            modalColor: document.getElementById('modal-color'),
+            modalLinksContainer: document.getElementById('modal-links-container'),
+            modalAddLinkBtn: document.getElementById('modal-add-link'),
+            modalCancelBtn: document.getElementById('modal-cancel'),
+            modalSaveBtn: document.getElementById('modal-save'),
+
+            // Media Modal Elements
+            mediaModal: document.getElementById('media-modal'),
+            mediaUrlInput: document.getElementById('media-modal-url'),
+            mediaFileInput: document.getElementById('media-modal-file'),
+            mediaOfflineInput: document.getElementById('media-modal-offline'),
+            mediaPreviewImg: document.getElementById('media-modal-preview'),
+            mediaResetBtn: document.getElementById('media-modal-reset'),
+            mediaCancelBtn: document.getElementById('media-modal-cancel'),
+            mediaSaveBtn: document.getElementById('media-modal-save')
+        };
+
+        /* ==========================================================================
+           3. STATE & STORAGE MANAGEMENT
+           ========================================================================== */
+        function loadFromStorage(key, fallback) {
+            try {
+                const stored = localStorage.getItem(key);
+                return stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(fallback));
+            } catch (err) {
+                console.warn(`Failed reading '${key}' from localStorage:`, err);
+                return JSON.parse(JSON.stringify(fallback));
+            }
+        }
+
+        function saveToStorage(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (err) {
+                console.error(`Failed saving '${key}' to localStorage:`, err);
+                alert("Failed to save data locally (storage quota may be exceeded).");
+            }
+        }
+
+        /** Loads the saved theme, discarding unknown families/modes. */
+        function loadTheme() {
+            const saved = { ...DEFAULT_THEME, ...loadFromStorage(STORAGE_KEYS.THEME, DEFAULT_THEME) };
+            return {
+                family: THEME_FAMILIES.some(f => f.id === saved.family) ? saved.family : DEFAULT_THEME.family,
+                mode: MODE_ORDER.includes(saved.mode) ? saved.mode : DEFAULT_THEME.mode
+            };
+        }
+
+        const state = {
+            isEditMode: false,
+            isThemePanelOpen: false,
+            editingBoxId: null,
+            tempMediaData: null,
+            boxes: loadFromStorage(STORAGE_KEYS.DATA, DEFAULT_DATA),
+            media: loadFromStorage(STORAGE_KEYS.MEDIA, DEFAULT_MEDIA),
+            theme: loadTheme()
+        };
+
+        /** Bento & media are only editable when in Edit Mode AND the Theme Panel is closed. */
+        function canEditBento() {
+            return state.isEditMode && !state.isThemePanelOpen;
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag] || tag));
+        }
+
+        /* ==========================================================================
+           4. MEDIA LOGIC
+           ========================================================================== */
+        function updateMediaDisplay() {
+            const isOnline = navigator.onLine;
+            const targetSrc = isOnline
+                ? (state.media.online || DEFAULT_MEDIA.online)
+                : (state.media.offline || DEFAULT_MEDIA.offline);
+
+            DOM.dynamicImg.src = targetSrc;
+        }
+
+        DOM.dynamicImg.addEventListener('error', () => {
+            const fallback = state.media.offline || DEFAULT_MEDIA.offline;
+            if (DOM.dynamicImg.src !== fallback && fallback) {
+                DOM.dynamicImg.src = fallback;
+            }
+        });
+
+        window.addEventListener('online', updateMediaDisplay);
+        window.addEventListener('offline', updateMediaDisplay);
+
+        /* ==========================================================================
+           5. THEME & CUSTOMIZE PANEL
+           ========================================================================== */
+        const systemLightQuery = window.matchMedia('(prefers-color-scheme: light)');
+        let renderedGridMode = null;
+
+        /** Resolves the mode preference ('light' | 'dark' | 'auto') to a concrete 'light' | 'dark'. */
+        function resolveMode(preference) {
+            if (preference === 'auto') return systemLightQuery.matches ? 'light' : 'dark';
+            return preference;
+        }
+
+        function applyTheme() {
+            const mode = resolveMode(state.theme.mode);
+            document.documentElement.dataset.theme = `${state.theme.family}-${mode}`;
+            syncModeSwitch();
+            renderThemeGrid(mode);
+        }
+
+        function setTheme(changes) {
+            state.theme = { ...state.theme, ...changes };
+            saveToStorage(STORAGE_KEYS.THEME, state.theme);
+            applyTheme();
+        }
+
+        function syncModeSwitch() {
+            DOM.modeSwitch.querySelectorAll('[data-mode]').forEach(btn => {
+                btn.setAttribute('aria-checked', String(btn.dataset.mode === state.theme.mode));
+            });
+            DOM.modeSwitch.style.setProperty('--index', MODE_ORDER.indexOf(state.theme.mode));
+        }
+
+        function createThemeCard(family, mode) {
+            const tile = (accent) => `<span class="tp-tile"><i class="tp-head sw-${accent}"></i><i class="tp-line"></i><i class="tp-line short"></i></span>`;
+            const swatches = SWATCH_COLORS.map(color => `<i class="sw-${color}"></i>`).join('');
+            const variant = family.variants[mode];
+
+            return `
+                <button type="button" class="theme-card" data-theme="${family.id}-${mode}" data-family="${family.id}"
+                        title="${family.name} ${variant}" aria-pressed="false">
+                    <span class="theme-preview" aria-hidden="true">
+                        ${tile('green')}${tile('blue')}${tile('red')}
+                        <span class="tp-media"></span>
+                        <span class="tp-search"></span>
+                    </span>
+                    <span class="theme-meta">
+                        <span class="theme-name">${family.name}</span>
+                        <span class="theme-variant">${variant}</span>
+                    </span>
+                    <span class="theme-swatches" aria-hidden="true">${swatches}</span>
+                    <span class="theme-check" aria-hidden="true">✓</span>
+                </button>`;
+        }
+
+        /** Rebuilds the cards only when the resolved mode changes; otherwise just syncs the selection. */
+        function renderThemeGrid(mode) {
+            if (renderedGridMode !== mode) {
+                DOM.themeGrid.innerHTML = THEME_FAMILIES.map(family => createThemeCard(family, mode)).join('');
+                renderedGridMode = mode;
+            }
+
+            DOM.themeGrid.querySelectorAll('.theme-card').forEach(card => {
+                const isActive = card.dataset.family === state.theme.family;
+                card.classList.toggle('active', isActive);
+                card.setAttribute('aria-pressed', String(isActive));
+            });
+        }
+
+        /** Syncs the controls bar placement, mode-switcher button, and reset button context. */
+        function syncControlsState() {
+            const panelOpen = state.isThemePanelOpen;
+
+            // Move the controls inside the panel footer when open, or back to body when closed
+            const targetParent = panelOpen ? DOM.panelFooter : document.body;
+            if (DOM.controls.parentElement !== targetParent) {
+                targetParent.appendChild(DOM.controls);
+            }
+
+            DOM.customizeBtnLabel.textContent = panelOpen ? 'Bento' : 'Theme';
+            DOM.customizeBtnIcon.innerHTML = panelOpen ? ICONS.BENTO : ICONS.PALETTE;
+            DOM.customizeBtn.title = panelOpen ? 'Switch to bento editor' : 'Switch to theme editor';
+            DOM.customizeBtn.setAttribute('aria-expanded', String(panelOpen));
+            DOM.resetBtn.title = panelOpen ? 'Reset theme to default' : 'Reset bento and media to default';
+        }
+
+        function setThemePanelOpen(open) {
+            state.isThemePanelOpen = Boolean(open);
+
+            if (state.isThemePanelOpen) {
+                closeAllModals();
+                renderedGridMode = null; // replay card entrance animation on open
+                applyTheme();
+            }
+
+            DOM.themePanel.classList.toggle('open', state.isThemePanelOpen);
+            DOM.themePanel.inert = !state.isThemePanelOpen;
+            DOM.themePanel.setAttribute('aria-hidden', String(!state.isThemePanelOpen));
+            document.body.classList.toggle('panel-open', state.isThemePanelOpen);
+
+            syncControlsState();
+            render();
+        }
+
+        // Follow OS light/dark changes live when the user picked "Auto"
+        systemLightQuery.addEventListener('change', () => {
+            if (state.theme.mode === 'auto') applyTheme();
+        });
+
+        /* ==========================================================================
+           6. RENDERING
+           ========================================================================== */
+        function render() {
+            const bentoEditable = canEditBento();
+            DOM.grid.innerHTML = '';
+
+            state.boxes.forEach(box => {
+                const boxEl = document.createElement('div');
+                boxEl.className = `main-content ${box.color}${bentoEditable ? ' edit-active' : ''}`;
+                boxEl.dataset.id = box.id;
+
+                const linksHtml = box.links.map(link => `
+                    <li>
+                        ${state.isEditMode
+                        ? `<span class="fake-link">${escapeHTML(link.text)}</span>`
+                        : `<a href="${escapeHTML(link.url)}">${escapeHTML(link.text)}</a>`}
+                    </li>
+                `).join('');
+
+                let editControls = '';
+                if (bentoEditable) {
+                    editControls = `
+                        <button type="button" class="delete-box-btn" data-id="${box.id}" title="Delete Box">×</button>
+                        <div class="edit-overlay box-edit-overlay" data-id="${box.id}">
+                            <span>Edit</span>
+                        </div>
+                    `;
+                }
+
+                boxEl.innerHTML = `
+                    <h1>${escapeHTML(box.title)}</h1>
+                    <ul>${linksHtml}</ul>
+                    ${editControls}
+                `;
+                DOM.grid.appendChild(boxEl);
+            });
+
+            // Add "+" card only when actively editing Bento
+            if (bentoEditable) {
+                const addCard = document.createElement('div');
+                addCard.className = 'main-content add-box-card';
+                addCard.title = 'Add New Box';
+                addCard.innerHTML = '+';
+                DOM.grid.appendChild(addCard);
+            }
+
+            // Sync media section state
+            DOM.mediaSection.classList.toggle('edit-active', bentoEditable);
+        }
+
+        /* ==========================================================================
+           7. EDIT MODE TOGGLE & ACTIONS
+           ========================================================================== */
+        function toggleEditMode() {
+            state.isEditMode = !state.isEditMode;
+
+            DOM.toggleEditBtn.textContent = state.isEditMode ? 'Done' : 'Edit';
+            DOM.toggleEditBtn.classList.toggle('btn-primary', state.isEditMode);
+            DOM.resetBtn.classList.toggle('hidden', !state.isEditMode);
+            DOM.customizeBtn.classList.toggle('hidden', !state.isEditMode);
+
+            if (!state.isEditMode) {
+                saveToStorage(STORAGE_KEYS.DATA, state.boxes);
+            }
+
+            // Always start Edit Mode in Bento editing (theme panel closed) and close panel when exiting
+            setThemePanelOpen(false);
+        }
+
+        /** Mode-aware Reset: resets theme when in Theme mode, or Bento & Media when in Bento mode. */
+        function handleReset() {
+            if (state.isThemePanelOpen) {
+                if (confirm('Restore default theme?')) {
+                    setTheme({ ...DEFAULT_THEME });
+                }
+                return;
+            }
+
+            if (confirm('Restore default bento boxes and media?')) {
+                state.boxes = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                state.media = JSON.parse(JSON.stringify(DEFAULT_MEDIA));
+                saveToStorage(STORAGE_KEYS.DATA, state.boxes);
+                saveToStorage(STORAGE_KEYS.MEDIA, state.media);
+                updateMediaDisplay();
+                render();
+            }
+        }
+
+        function deleteBox(id) {
+            if (confirm('Delete this box?')) {
+                state.boxes = state.boxes.filter(b => b.id !== id);
+                saveToStorage(STORAGE_KEYS.DATA, state.boxes);
+                render();
+            }
+        }
+
+        function addNewBox() {
+            const newBox = {
+                id: `box-${Date.now()}`,
+                title: 'New Box',
+                color: 'color-fg',
+                links: []
+            };
+            state.boxes.push(newBox);
+            saveToStorage(STORAGE_KEYS.DATA, state.boxes);
+            render();
+            openBoxModal(newBox.id);
+        }
+
+        /* ==========================================================================
+           8. MODAL MANAGEMENT (BOX & MEDIA)
+           ========================================================================== */
+        function openModal(modalEl) {
+            modalEl.classList.add('show');
+        }
+
+        function closeModal(modalEl) {
+            modalEl.classList.remove('show');
+        }
+
+        function closeAllModals() {
+            closeModal(DOM.editModal);
+            closeModal(DOM.mediaModal);
+            state.editingBoxId = null;
+            state.tempMediaData = null;
+        }
+
+        // Global Modal Closures (Backdrop & Escape key)
+        [DOM.editModal, DOM.mediaModal].forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeAllModals();
+            });
+        });
+
+        // Escape closes the top-most layer: an open modal first, then the customize panel
+        window.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+
+            const isModalOpen = [DOM.editModal, DOM.mediaModal].some(m => m.classList.contains('show'));
+            if (isModalOpen) {
+                closeAllModals();
+            } else if (state.isThemePanelOpen) {
+                setThemePanelOpen(false);
+            }
+        });
+
+        // Box Modal Logic
+        function openBoxModal(boxId) {
+            state.editingBoxId = boxId;
+            const box = state.boxes.find(b => b.id === boxId);
+            if (!box) return;
+
+            DOM.modalTitle.value = box.title;
+            DOM.modalColor.value = box.color;
+            DOM.modalLinksContainer.innerHTML = '';
+
+            box.links.forEach(link => addLinkInputToModal(link.text, link.url));
+            openModal(DOM.editModal);
+        }
+
+        function addLinkInputToModal(text = '', url = '') {
+            const item = document.createElement('div');
+            item.className = 'modal-link-item';
+            item.innerHTML = `
+                <input type="text" placeholder="URL Text" class="form-control link-text-input" value="${escapeHTML(text)}">
+                <input type="url" placeholder="https://..." class="form-control link-url-input" value="${escapeHTML(url)}">
+                <button type="button" class="btn-remove-link" title="Delete Link">×</button>
+            `;
+            item.querySelector('.btn-remove-link').addEventListener('click', () => item.remove());
+            DOM.modalLinksContainer.appendChild(item);
+        }
+
+        DOM.modalAddLinkBtn.addEventListener('click', () => addLinkInputToModal());
+        DOM.modalCancelBtn.addEventListener('click', closeAllModals);
+
+        DOM.modalSaveBtn.addEventListener('click', () => {
+            if (!state.editingBoxId) return;
+            const box = state.boxes.find(b => b.id === state.editingBoxId);
+            if (box) {
+                box.title = DOM.modalTitle.value.trim();
+                box.color = DOM.modalColor.value;
+
+                const linkItems = DOM.modalLinksContainer.querySelectorAll('.modal-link-item');
+                const newLinks = [];
+                linkItems.forEach(item => {
+                    const text = item.querySelector('.link-text-input').value.trim();
+                    const url = item.querySelector('.link-url-input').value.trim();
+                    if (text || url) newLinks.push({ text, url });
+                });
+                box.links = newLinks;
+                saveToStorage(STORAGE_KEYS.DATA, state.boxes);
+            }
+
+            render();
+            closeAllModals();
+        });
+
+        // Media Modal Logic
+        function openMediaModal() {
+            state.tempMediaData = null;
+            DOM.mediaFileInput.value = '';
+
+            const isDataUrl = state.media.online && state.media.online.startsWith('data:');
+            DOM.mediaUrlInput.value = isDataUrl ? '' : (state.media.online || '');
+            DOM.mediaOfflineInput.value = state.media.offline || DEFAULT_MEDIA.offline;
+            DOM.mediaPreviewImg.src = state.media.online || DEFAULT_MEDIA.online;
+
+            openModal(DOM.mediaModal);
+        }
+
+        DOM.mediaUrlInput.addEventListener('input', () => {
+            const url = DOM.mediaUrlInput.value.trim();
+            state.tempMediaData = null;
+            DOM.mediaPreviewImg.src = url || state.media.online || DEFAULT_MEDIA.online;
+        });
+
+        DOM.mediaFileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (file.size > 3 * 1024 * 1024) {
+                alert('File is larger than 3MB. It might exceed browser storage limits. For best performance, consider using a direct image/GIF URL.');
+            }
+
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                state.tempMediaData = evt.target.result;
+                DOM.mediaPreviewImg.src = state.tempMediaData;
+                DOM.mediaUrlInput.value = '';
+            };
+            reader.readAsDataURL(file);
+        });
+
+        DOM.mediaResetBtn.addEventListener('click', () => {
+            DOM.mediaUrlInput.value = DEFAULT_MEDIA.online;
+            DOM.mediaOfflineInput.value = DEFAULT_MEDIA.offline;
+            DOM.mediaFileInput.value = '';
+            state.tempMediaData = null;
+            DOM.mediaPreviewImg.src = DEFAULT_MEDIA.online;
+        });
+
+        DOM.mediaCancelBtn.addEventListener('click', closeAllModals);
+
+        DOM.mediaSaveBtn.addEventListener('click', () => {
+            const newUrl = DOM.mediaUrlInput.value.trim();
+            const newOffline = DOM.mediaOfflineInput.value.trim();
+
+            if (state.tempMediaData) {
+                state.media.online = state.tempMediaData;
+            } else if (newUrl) {
+                state.media.online = newUrl;
+            } else {
+                state.media.online = DEFAULT_MEDIA.online;
+            }
+
+            state.media.offline = newOffline || DEFAULT_MEDIA.offline;
+
+            saveToStorage(STORAGE_KEYS.MEDIA, state.media);
+            updateMediaDisplay();
+            closeAllModals();
+        });
+
+        /* ==========================================================================
+           9. EVENT DELEGATION & INITIALIZATION
+           ========================================================================== */
+        DOM.grid.addEventListener('click', (e) => {
+            if (!canEditBento()) return;
+
+            const deleteBtn = e.target.closest('.delete-box-btn');
+            if (deleteBtn) {
+                e.stopPropagation();
+                deleteBox(deleteBtn.dataset.id);
+                return;
+            }
+
+            const editOverlay = e.target.closest('.box-edit-overlay');
+            if (editOverlay) {
+                openBoxModal(editOverlay.dataset.id);
+                return;
+            }
+
+            const addCard = e.target.closest('.add-box-card');
+            if (addCard) {
+                addNewBox();
+            }
+        });
+
+        DOM.mediaSection.addEventListener('click', () => {
+            if (canEditBento()) openMediaModal();
+        });
+
+        DOM.toggleEditBtn.addEventListener('click', toggleEditMode);
+        DOM.resetBtn.addEventListener('click', handleReset);
+
+        // Mode switcher between Bento editor and Theme editor
+        DOM.customizeBtn.addEventListener('click', () => setThemePanelOpen(!state.isThemePanelOpen));
+        DOM.themePanelClose.addEventListener('click', () => setThemePanelOpen(false));
+
+        DOM.modeSwitch.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-mode]');
+            if (btn) setTheme({ mode: btn.dataset.mode });
+        });
+
+        DOM.themeGrid.addEventListener('click', (e) => {
+            const card = e.target.closest('.theme-card');
+            if (card) setTheme({ family: card.dataset.family });
+        });
+
+        // Bootstrap App
+        syncControlsState();
+        applyTheme();
+        updateMediaDisplay();
+        render();
+    </script>
 </body>
 
 </html>
